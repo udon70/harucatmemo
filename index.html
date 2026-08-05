@@ -1279,7 +1279,7 @@ document.getElementById("visitModalSave").addEventListener("click", saveVisitMod
 document.getElementById("visitPhotoInput").addEventListener("change", (e)=>{
   const file = e.target.files[0];
   if(!file) return;
-  resizeImageFile(file, 640, 0.72, (dataUrl)=>{
+  resizeImageFile(file, 900, 0.85, (dataUrl)=>{
     if(dataUrl){
       pendingVisitPhoto = dataUrl;
       setVisitPhotoPreview(dataUrl);
