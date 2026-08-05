@@ -58,7 +58,7 @@
     justify-content:space-between;
     gap:8px;
   }
-  .topbar-left{display:flex;align-items:center;gap:8px;}
+  .topbar-left{display:flex;align-items:center;gap:6px;}
   .topbar-left .logo-ribbon{font-size:1.3rem;line-height:1;}
   .topbar h1{font-size:1.05rem;margin:0;font-weight:700;color:var(--text);}
   .topbar-actions{display:flex;gap:4px;}
@@ -202,6 +202,12 @@
     border-color:#ecd3d3;
   }
   .btn.danger:hover{background:#fbeaea;}
+  .btn.small{
+    padding:6px 12px;
+    min-height:32px;
+    font-size:0.78rem;
+    border-radius:10px;
+  }
   .section-title{
     font-size:1rem;
     font-weight:700;
@@ -214,19 +220,22 @@
     padding:18px;
     margin-bottom:16px;
   }
-  table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:0.88rem;
-  }
-  th,td{
-    text-align:left;
-    padding:9px 6px;
+  .visit-row{
+    padding:14px 0;
     border-bottom:1px solid var(--border);
-    vertical-align:top;
   }
-  th{color:var(--sub);font-weight:600;font-size:0.78rem;}
-  td.note-cell{white-space:pre-wrap;word-break:break-word;}
+  .visit-row:last-child{border-bottom:none;}
+  .visit-row-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .visit-row-count{font-size:0.82rem;font-weight:600;color:var(--pink-text);}
+  .visit-row-date{font-size:0.78rem;color:var(--sub);}
+  .visit-row-body{display:flex;gap:12px;align-items:flex-start;}
+  .visit-row-text{flex:1;min-width:0;font-size:0.88rem;white-space:pre-wrap;word-break:break-word;}
   .color-note-line{
     font-size:0.8rem;
     color:var(--cream-text);
@@ -234,7 +243,21 @@
     white-space:pre-wrap;
     word-break:break-word;
   }
-  .latest-photo-block{margin-bottom:16px;}
+  .visit-thumb{
+    width:56px;height:56px;
+    border-radius:10px;
+    object-fit:cover;
+    cursor:pointer;
+    display:block;
+    flex-shrink:0;
+  }
+  .visit-row-actions{
+    display:flex;
+    gap:16px;
+    justify-content:flex-end;
+    margin-top:10px;
+  }
+  .latest-photo-block{margin-bottom:16px;cursor:pointer;}
   .latest-photo-block img{
     width:100%;
     aspect-ratio:16/9;
@@ -247,15 +270,17 @@
     color:var(--sub);
     margin-top:6px;
   }
-  .visit-del{
+  .visit-del, .visit-edit{
     color:var(--danger);
     cursor:pointer;
-    font-size:0.8rem;
+    font-size:0.82rem;
+    font-weight:600;
     background:none;
     border:none;
+    padding:0;
   }
+  .visit-edit{color:var(--pink-text);}
   .no-visits{color:var(--sub);font-size:0.85rem;padding:10px 0;}
-  .visit-table-wrap{overflow-x:auto;}
 
   .record-item{
     display:flex;gap:12px;padding:12px 4px;
@@ -267,6 +292,29 @@
   .record-name{font-weight:600;font-size:0.9rem;}
   .record-date{font-size:0.76rem;color:var(--sub);white-space:nowrap;}
   .record-note{font-size:0.82rem;color:var(--text);margin-top:3px;white-space:pre-wrap;word-break:break-word;}
+
+  .photo-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:3px;
+  }
+  .photo-grid-item{
+    position:relative;
+    aspect-ratio:1;
+    cursor:pointer;
+    overflow:hidden;
+    border-radius:4px;
+    background:var(--pink-light);
+  }
+  .photo-grid-item img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-grid-item .pg-name{
+    position:absolute;left:0;right:0;bottom:0;
+    padding:4px 6px;
+    font-size:0.65rem;
+    color:#fff;
+    background:linear-gradient(transparent, rgba(0,0,0,0.55));
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
 
   .settings-btn{width:100%;margin-bottom:10px;}
   .settings-btn:last-child{margin-bottom:0;}
@@ -349,9 +397,10 @@
     margin-top:6px;
   }
   .modal-actions .btn{min-height:44px;}
+  .photo-preview-wrap{display:flex;align-items:center;gap:10px;margin-top:6px;}
   .photo-preview{
     width:100px;height:100px;border-radius:12px;object-fit:cover;
-    border:1px solid var(--border);margin-top:6px;
+    border:1px solid var(--border);
   }
   #toast{
     position:fixed;
@@ -369,6 +418,30 @@
     z-index:100;
   }
   #toast.show{opacity:0.92;}
+
+  /* lightbox */
+  .lightbox-overlay{background:rgba(20,14,15,0.92);padding:0;}
+  .lightbox-inner{
+    width:100%;height:100%;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:24px 16px calc(24px + env(safe-area-inset-bottom));
+    position:relative;
+  }
+  .lightbox-inner img{
+    max-width:100%;max-height:70vh;
+    object-fit:contain;
+    border-radius:10px;
+  }
+  .lightbox-close{
+    position:absolute;top:16px;right:16px;
+    width:40px;height:40px;border-radius:50%;
+    background:rgba(255,255,255,0.15);border:none;color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .lightbox-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+  .lightbox-caption{color:#fff;font-size:0.85rem;margin-top:16px;text-align:center;}
+  .lightbox-actions{display:flex;gap:10px;margin-top:16px;}
 </style>
 </head>
 <body>
@@ -376,6 +449,9 @@
 <div id="app">
   <header class="topbar">
     <div class="topbar-left">
+      <button class="icon-btn" id="headerSettingsBtn" aria-label="設定">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2.1 2.1 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2.1 2.1 0 11-4.2 0v-.1A1.7 1.7 0 008.6 19.6a1.7 1.7 0 00-1.9.3l-.1.1a2.1 2.1 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H2.4a2.1 2.1 0 110-4.2h.1A1.7 1.7 0 004.4 8.6a1.7 1.7 0 00-.3-1.9l-.1-.1a2.1 2.1 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V2.4a2.1 2.1 0 114.2 0v.1A1.7 1.7 0 0015.4 4.4a1.7 1.7 0 001.9-.3l.1-.1a2.1 2.1 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.6 1h.1a2.1 2.1 0 110 4.2h-.1a1.7 1.7 0 00-1.6 1z"/></svg>
+      </button>
       <span class="logo-ribbon">🎀</span>
       <h1 id="topbarTitle">顧客一覧</h1>
     </div>
@@ -392,7 +468,7 @@
   <main class="screen" id="screenHome"></main>
   <main class="screen" id="screenList"></main>
   <main class="screen" id="screenRecords"></main>
-  <main class="screen" id="screenSettings"></main>
+  <main class="screen" id="screenPhotos"></main>
 
   <nav class="bottom-nav">
     <button class="nav-item" data-tab="home">
@@ -407,9 +483,9 @@
       <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
       <span>記録</span>
     </button>
-    <button class="nav-item" data-tab="settings">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2.1 2.1 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2.1 2.1 0 11-4.2 0v-.1A1.7 1.7 0 008.6 19.6a1.7 1.7 0 00-1.9.3l-.1.1a2.1 2.1 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H2.4a2.1 2.1 0 110-4.2h.1A1.7 1.7 0 004.4 8.6a1.7 1.7 0 00-.3-1.9l-.1-.1a2.1 2.1 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V2.4a2.1 2.1 0 114.2 0v.1A1.7 1.7 0 0015.4 4.4a1.7 1.7 0 001.9-.3l.1-.1a2.1 2.1 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.6 1h.1a2.1 2.1 0 110 4.2h-.1a1.7 1.7 0 00-1.6 1z"/></svg>
-      <span>設定</span>
+    <button class="nav-item" data-tab="photos">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="1.8"/><path d="M21 16l-5.5-5.5L5 21"/></svg>
+      <span>写真</span>
     </button>
   </nav>
 </div>
@@ -445,10 +521,10 @@
   </div>
 </div>
 
-<!-- 来店追加モーダル -->
+<!-- 来店追加/編集モーダル -->
 <div class="modal-overlay" id="visitModal">
   <div class="modal">
-    <h2>来店を記録</h2>
+    <h2 id="visitModalTitle">来店を記録</h2>
     <div class="field">
       <label>来店日</label>
       <input type="date" id="visitDateInput">
@@ -462,13 +538,49 @@
       <textarea id="visitColorNoteInput" placeholder="例）ロレアル 6/34 + 6% 30分..."></textarea>
     </div>
     <div class="field">
-      <label>写真(四角い写真として保存。最新の1枚だけ保持されます。任意)</label>
+      <label>写真(任意)</label>
       <input type="file" id="visitPhotoInput" accept="image/*">
-      <img id="visitPhotoPreview" class="photo-preview" style="display:none;">
+      <div class="photo-preview-wrap">
+        <img id="visitPhotoPreview" class="photo-preview" style="display:none;">
+        <button type="button" class="btn small danger" id="visitPhotoClearBtn" style="display:none;">写真を削除</button>
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn" id="visitModalCancel">キャンセル</button>
       <button class="btn primary" id="visitModalSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 設定モーダル -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2>設定</h2>
+    <div class="settings-card" style="box-shadow:none;border:1px solid var(--border);">
+      <p class="section-title">データ状況</p>
+      <p class="profile-meta" id="settingsStats"></p>
+    </div>
+    <div class="settings-card" style="box-shadow:none;border:1px solid var(--border);">
+      <p class="section-title">バックアップ</p>
+      <button class="btn primary settings-btn" id="exportBtn">バックアップを保存</button>
+      <button class="btn settings-btn" id="importBtn">バックアップを読み込み</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="settingsModalClose">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 写真フルスクリーンプレビュー -->
+<div class="modal-overlay lightbox-overlay" id="photoLightbox">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" id="lightboxCloseBtn" aria-label="閉じる">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <img id="lightboxImg" src="">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <div class="lightbox-actions">
+      <button class="btn primary" id="lightboxGoToCustomer">顧客ページを見る</button>
     </div>
   </div>
 </div>
@@ -478,10 +590,13 @@
 
 <script>
 const STORAGE_KEY = "salon_customer_tool_v1";
+const DB_NAME = "salon_customer_photos_db";
+const DB_STORE = "photos";
 let state = { customers: [] };
 let selectedCustomerId = null;
 let currentTab = "list";
 let searchQuery = "";
+let dbPromise = null;
 
 const ICON_COLORS = {
   pink:     { bg: "#f8ccd4", text: "#c85d76" },
@@ -492,6 +607,75 @@ const ICON_COLORS = {
 const OLD_COLOR_MIGRATION = { blue: "blue", red: "pink", yellow: "cream", black: "lavender" };
 
 const SVG_CHEVRON = `<svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+/* ---------- IndexedDB(写真保存) ---------- */
+function openPhotoDb(){
+  if(dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = ()=>{
+      req.result.createObjectStore(DB_STORE);
+    };
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+  return dbPromise;
+}
+async function savePhoto(key, dataUrl){
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(DB_STORE, "readwrite");
+    tx.objectStore(DB_STORE).put(dataUrl, key);
+    tx.oncomplete = ()=> resolve();
+    tx.onerror = ()=> reject(tx.error);
+  });
+}
+async function loadPhoto(key){
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(DB_STORE, "readonly");
+    const req = tx.objectStore(DB_STORE).get(key);
+    req.onsuccess = ()=> resolve(req.result || null);
+    req.onerror = ()=> reject(req.error);
+  });
+}
+async function deletePhoto(key){
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(DB_STORE, "readwrite");
+    tx.objectStore(DB_STORE).delete(key);
+    tx.oncomplete = ()=> resolve();
+    tx.onerror = ()=> reject(tx.error);
+  });
+}
+async function loadAllPhotos(){
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(DB_STORE, "readonly");
+    const store = tx.objectStore(DB_STORE);
+    const keysReq = store.getAllKeys();
+    const valsReq = store.getAll();
+    tx.oncomplete = ()=>{
+      const map = {};
+      keysReq.result.forEach((k,i)=> map[k] = valsReq.result[i]);
+      resolve(map);
+    };
+    tx.onerror = ()=> reject(tx.error);
+  });
+}
+async function estimatePhotoBytes(){
+  try{
+    const map = await loadAllPhotos();
+    let bytes = 0;
+    Object.values(map).forEach(v=>{ if(v) bytes += v.length; });
+    return bytes;
+  }catch(e){
+    return 0;
+  }
+}
+
+/* photoCache: visitId -> dataUrl（読み込んだ写真をメモリ上に保持） */
+let photoCache = {};
 
 function avatarHtml(customer, sizeClass){
   const colorKey = ICON_COLORS[customer.iconColor] ? customer.iconColor : "pink";
@@ -511,8 +695,24 @@ function migrateCustomer(c){
   if(c.customerType !== "new" && c.customerType !== "repeat"){
     c.customerType = "new";
   }
-  if(typeof c.photo === "undefined") c.photo = null;
   if(!Array.isArray(c.visits)) c.visits = [];
+  c.visits.forEach(v=>{
+    if(typeof v.hasPhoto === "undefined") v.hasPhoto = false;
+  });
+}
+
+/* 旧バージョン(顧客に最新1枚だけ保存)からの移行:
+   customer.photo が残っている場合、最新の来店に紐づけてIndexedDBへ保存する */
+async function migrateLegacyPhoto(c){
+  if(c.photo){
+    const visits = sortedVisits(c);
+    const latest = visits[visits.length-1];
+    if(latest && !latest.hasPhoto){
+      await savePhoto("visit_" + latest.id, c.photo);
+      latest.hasPhoto = true;
+    }
+    delete c.photo;
+  }
 }
 
 function loadState(){
@@ -532,7 +732,7 @@ function saveState(){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }catch(e){
-    showToast("保存に失敗しました(容量オーバーの可能性があります)");
+    showToast("保存に失敗しました");
     console.error(e);
   }
 }
@@ -562,7 +762,7 @@ function escapeHtml(str){
 }
 
 /* ---------- タブ切り替え ---------- */
-const TAB_TITLES = { home: "顧客管理", list: "顧客一覧", records: "来店記録", settings: "設定" };
+const TAB_TITLES = { home: "顧客管理", list: "顧客一覧", records: "来店記録", photos: "写真一覧" };
 function setTab(tab){
   currentTab = tab;
   renderAll();
@@ -589,6 +789,7 @@ function renderHomeScreen(){
     return;
   }
   const visits = sortedVisits(customer).reverse();
+  const latestWithPhoto = visits.find(v=>v.hasPhoto);
 
   el.innerHTML = `
     <div class="profile-card">
@@ -606,32 +807,58 @@ function renderHomeScreen(){
 
     <div class="visit-card">
       <p class="section-title">来店履歴</p>
-      ${customer.photo ? `<div class="latest-photo-block"><img src="${customer.photo}"><div class="latest-photo-caption">最新の来店時の写真</div></div>` : ``}
+      ${latestWithPhoto ? `<div class="latest-photo-block" id="latestPhotoBlock" data-visit-id="${latestWithPhoto.id}"><img id="latestPhotoImg"><div class="latest-photo-caption">${fmtDate(latestWithPhoto.date)} 来店時の写真</div></div>` : ``}
       ${visits.length===0
         ? `<div class="no-visits">まだ来店記録がありません。「来店を記録」から追加してください。</div>`
-        : `<div class="visit-table-wrap"><table>
-            <thead><tr><th style="width:70px;">回数</th><th style="width:90px;">日付</th><th>備考</th><th style="width:50px;"></th></tr></thead>
-            <tbody>
-              ${visits.map(v=>{
-                const idx = sortedVisits(customer).findIndex(x=>x.id===v.id)+1;
-                return `<tr>
-                  <td>${idx}回目</td>
-                  <td>${fmtDate(v.date)}</td>
-                  <td class="note-cell">${escapeHtml(v.note || "")}${v.colorNote ? `<div class="color-note-line">🎨 ${escapeHtml(v.colorNote)}</div>` : ``}</td>
-                  <td><button class="visit-del" data-visit-id="${v.id}">削除</button></td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table></div>`
+        : visits.map(v=>{
+            const idx = sortedVisits(customer).findIndex(x=>x.id===v.id)+1;
+            return `<div class="visit-row">
+              <div class="visit-row-top">
+                <span class="visit-row-count">${idx}回目</span>
+                <span class="visit-row-date">${fmtDate(v.date)}</span>
+              </div>
+              <div class="visit-row-body">
+                <div class="visit-row-text">${escapeHtml(v.note || "")}${v.colorNote ? `<div class="color-note-line">🎨 ${escapeHtml(v.colorNote)}</div>` : ``}</div>
+                ${v.hasPhoto ? `<img class="visit-thumb" data-visit-id="${v.id}" id="thumb_${v.id}">` : ``}
+              </div>
+              <div class="visit-row-actions">
+                <button class="visit-edit" data-visit-id="${v.id}">編集</button>
+                <button class="visit-del" data-visit-id="${v.id}">削除</button>
+              </div>
+            </div>`;
+          }).join("")
       }
     </div>
   `;
 
-  document.getElementById("addVisitBtn").addEventListener("click", ()=>openVisitModal(customer.id));
+  document.getElementById("addVisitBtn").addEventListener("click", ()=>openVisitModal(customer.id, null));
   document.getElementById("editCustomerBtn").addEventListener("click", ()=>openCustomerModal(customer.id));
   document.getElementById("deleteCustomerBtn").addEventListener("click", ()=>deleteCustomer(customer.id));
   el.querySelectorAll(".visit-del").forEach(btn=>{
     btn.addEventListener("click", ()=>deleteVisit(customer.id, btn.dataset.visitId));
+  });
+  el.querySelectorAll(".visit-edit").forEach(btn=>{
+    btn.addEventListener("click", ()=>openVisitModal(customer.id, btn.dataset.visitId));
+  });
+
+  if(latestWithPhoto){
+    loadPhoto("visit_" + latestWithPhoto.id).then(dataUrl=>{
+      if(!dataUrl) return;
+      const img = document.getElementById("latestPhotoImg");
+      if(img) img.src = dataUrl;
+      const block = document.getElementById("latestPhotoBlock");
+      if(block) block.addEventListener("click", ()=>openLightbox(dataUrl, `${customer.name} ・ ${fmtDate(latestWithPhoto.date)}`, customer.id));
+    });
+  }
+  visits.filter(v=>v.hasPhoto).forEach(v=>{
+    loadPhoto("visit_" + v.id).then(dataUrl=>{
+      if(!dataUrl) return;
+      const img = document.getElementById("thumb_" + v.id);
+      if(img){
+        img.src = dataUrl;
+        img.addEventListener("click", ()=>openLightbox(dataUrl, `${customer.name} ・ ${fmtDate(v.date)}`, customer.id));
+      }
+    });
   });
 }
 
@@ -729,30 +956,71 @@ function renderRecordsScreen(){
   });
 }
 
-/* ---------- 設定画面 ---------- */
-function renderSettingsScreen(){
-  const el = document.getElementById("screenSettings");
+/* ---------- 写真一覧画面 ---------- */
+function renderPhotosScreen(){
+  const el = document.getElementById("screenPhotos");
+  const rows = [];
+  state.customers.forEach(c=>{
+    c.visits.forEach(v=>{ if(v.hasPhoto) rows.push({ customer: c, visit: v }); });
+  });
+  rows.sort((a,b)=> b.visit.date.localeCompare(a.visit.date));
+
+  if(rows.length===0){
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-emoji">📷</div><p class="empty-state-text">まだ写真が登録されていません</p></div>`;
+    return;
+  }
+
+  el.innerHTML = `<div class="photo-grid">${rows.map(r=>`
+    <div class="photo-grid-item" id="pg_${r.visit.id}" data-customer-id="${r.customer.id}" data-visit-id="${r.visit.id}" data-date="${r.visit.date}">
+      <div class="pg-name">${escapeHtml(r.customer.name)}</div>
+    </div>
+  `).join("")}</div>`;
+
+  rows.forEach(r=>{
+    loadPhoto("visit_" + r.visit.id).then(dataUrl=>{
+      if(!dataUrl) return;
+      const cell = document.getElementById("pg_" + r.visit.id);
+      if(!cell) return;
+      const img = document.createElement("img");
+      img.src = dataUrl;
+      cell.prepend(img);
+      cell.addEventListener("click", ()=>openLightbox(dataUrl, `${r.customer.name} ・ ${fmtDate(r.visit.date)}`, r.customer.id));
+    });
+  });
+}
+
+/* ---------- 写真フルスクリーンプレビュー ---------- */
+let lightboxCustomerId = null;
+function openLightbox(dataUrl, caption, customerId){
+  document.getElementById("lightboxImg").src = dataUrl;
+  document.getElementById("lightboxCaption").textContent = caption;
+  lightboxCustomerId = customerId;
+  document.getElementById("photoLightbox").classList.add("show");
+}
+function closeLightbox(){
+  document.getElementById("photoLightbox").classList.remove("show");
+}
+
+/* ---------- 設定モーダル ---------- */
+async function openSettingsModal(){
   const totalVisits = state.customers.reduce((sum,c)=>sum+c.visits.length, 0);
-  el.innerHTML = `
-    <div class="settings-card">
-      <p class="section-title">データ状況</p>
-      <p class="profile-meta">登録顧客数: ${state.customers.length}人 ・ 来店記録: ${totalVisits}件</p>
-    </div>
-    <div class="settings-card">
-      <p class="section-title">バックアップ</p>
-      <button class="btn primary settings-btn" id="exportBtn">バックアップを保存</button>
-      <button class="btn settings-btn" id="importBtn">バックアップを読み込み</button>
-    </div>
-  `;
-  document.getElementById("exportBtn").addEventListener("click", exportBackup);
-  document.getElementById("importBtn").addEventListener("click", ()=>document.getElementById("importFileInput").click());
+  const totalPhotos = state.customers.reduce((sum,c)=>sum + c.visits.filter(v=>v.hasPhoto).length, 0);
+  document.getElementById("settingsStats").textContent =
+    `登録顧客数: ${state.customers.length}人 ・ 来店記録: ${totalVisits}件 ・ 写真: ${totalPhotos}枚`;
+  document.getElementById("settingsModal").classList.add("show");
+  const bytes = await estimatePhotoBytes();
+  const sizeText = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes/1024))}KB` : `${(bytes/1024/1024).toFixed(1)}MB`;
+  document.getElementById("settingsStats").textContent += ` ・ 写真データ容量: 約${sizeText}`;
+}
+function closeSettingsModal(){
+  document.getElementById("settingsModal").classList.remove("show");
 }
 
 function renderAll(){
   renderHomeScreen();
   renderListScreen();
   renderRecordsScreen();
-  renderSettingsScreen();
+  renderPhotosScreen();
 }
 
 /* ---------- 顧客の追加/編集 ---------- */
@@ -798,7 +1066,8 @@ function saveCustomerModal(){
     }
   }else{
     const newCustomer = {
-      id: uid("c"), name, photo: null,
+      id: uid("c"),
+      name,
       customerType: customerModalType,
       iconColor: customerModalColor,
       visits: []
@@ -814,6 +1083,7 @@ function deleteCustomer(id){
   const c = state.customers.find(c=>c.id===id);
   if(!c) return;
   if(!confirm(`「${c.name}」さんの情報を削除します。よろしいですか？(来店履歴もすべて削除されます)`)) return;
+  c.visits.forEach(v=>{ if(v.hasPhoto) deletePhoto("visit_" + v.id); });
   state.customers = state.customers.filter(x=>x.id!==id);
   if(selectedCustomerId===id){
     selectedCustomerId = null;
@@ -823,42 +1093,92 @@ function deleteCustomer(id){
   showToast("削除しました");
 }
 
-/* ---------- 来店の追加/削除 ---------- */
+/* ---------- 来店の追加/編集/削除 ---------- */
 let visitModalCustomerId = null;
-let pendingVisitPhoto = null;
-function openVisitModal(customerId){
+let visitModalEditId = null;
+let pendingVisitPhoto = undefined; // undefined=変更なし, null=削除, dataURL=新しい写真
+
+function setVisitPhotoPreview(dataUrl){
+  const preview = document.getElementById("visitPhotoPreview");
+  const clearBtn = document.getElementById("visitPhotoClearBtn");
+  if(dataUrl){
+    preview.src = dataUrl;
+    preview.style.display = "block";
+    clearBtn.style.display = "inline-block";
+  }else{
+    preview.style.display = "none";
+    clearBtn.style.display = "none";
+  }
+}
+
+function openVisitModal(customerId, editId){
   visitModalCustomerId = customerId;
-  pendingVisitPhoto = null;
-  document.getElementById("visitDateInput").value = new Date().toISOString().slice(0,10);
-  document.getElementById("visitNoteInput").value = "";
-  document.getElementById("visitColorNoteInput").value = "";
+  visitModalEditId = editId || null;
+  pendingVisitPhoto = undefined;
+  document.getElementById("visitModalTitle").textContent = editId ? "来店記録を編集" : "来店を記録";
   document.getElementById("visitPhotoInput").value = "";
-  document.getElementById("visitPhotoPreview").style.display = "none";
+
+  if(editId){
+    const customer = state.customers.find(c=>c.id===customerId);
+    const visit = customer ? customer.visits.find(v=>v.id===editId) : null;
+    document.getElementById("visitDateInput").value = visit ? visit.date : new Date().toISOString().slice(0,10);
+    document.getElementById("visitNoteInput").value = visit ? (visit.note || "") : "";
+    document.getElementById("visitColorNoteInput").value = visit ? (visit.colorNote || "") : "";
+    if(visit && visit.hasPhoto){
+      loadPhoto("visit_" + visit.id).then(dataUrl=> setVisitPhotoPreview(dataUrl));
+    }else{
+      setVisitPhotoPreview(null);
+    }
+  }else{
+    document.getElementById("visitDateInput").value = new Date().toISOString().slice(0,10);
+    document.getElementById("visitNoteInput").value = "";
+    document.getElementById("visitColorNoteInput").value = "";
+    setVisitPhotoPreview(null);
+  }
   document.getElementById("visitModal").classList.add("show");
 }
 function closeVisitModal(){
   document.getElementById("visitModal").classList.remove("show");
 }
-function saveVisitModal(){
+async function saveVisitModal(){
   const date = document.getElementById("visitDateInput").value;
   const note = document.getElementById("visitNoteInput").value.trim();
   const colorNote = document.getElementById("visitColorNoteInput").value.trim();
   if(!date){ showToast("来店日を入力してください"); return; }
   const customer = state.customers.find(c=>c.id===visitModalCustomerId);
   if(!customer) return;
-  customer.visits.push({ id: uid("v"), date, note, colorNote });
-  if(pendingVisitPhoto){
-    customer.photo = pendingVisitPhoto; // 最新の1枚だけ保持
+
+  let visit;
+  if(visitModalEditId){
+    visit = customer.visits.find(v=>v.id===visitModalEditId);
+    if(!visit) return;
+    visit.date = date;
+    visit.note = note;
+    visit.colorNote = colorNote;
+  }else{
+    visit = { id: uid("v"), date, note, colorNote, hasPhoto: false };
+    customer.visits.push(visit);
   }
+
+  if(pendingVisitPhoto === null){
+    if(visit.hasPhoto){ await deletePhoto("visit_" + visit.id); }
+    visit.hasPhoto = false;
+  }else if(typeof pendingVisitPhoto === "string"){
+    await savePhoto("visit_" + visit.id, pendingVisitPhoto);
+    visit.hasPhoto = true;
+  }
+
   saveState();
   closeVisitModal();
   renderAll();
-  showToast("来店を記録しました");
+  showToast(visitModalEditId ? "来店記録を更新しました" : "来店を記録しました");
 }
 function deleteVisit(customerId, visitId){
   const customer = state.customers.find(c=>c.id===customerId);
   if(!customer) return;
   if(!confirm("この来店記録を削除します。よろしいですか？")) return;
+  const visit = customer.visits.find(v=>v.id===visitId);
+  if(visit && visit.hasPhoto) deletePhoto("visit_" + visitId);
   customer.visits = customer.visits.filter(v=>v.id!==visitId);
   saveState();
   renderAll();
@@ -887,8 +1207,10 @@ function resizeImageFile(file, maxSize, quality, callback){
 }
 
 /* ---------- エクスポート/インポート ---------- */
-function exportBackup(){
-  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+async function exportBackup(){
+  const photos = await loadAllPhotos();
+  const payload = { ...state, photos };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   const now = new Date();
@@ -907,13 +1229,17 @@ function importBackup(file){
     try{
       const parsed = JSON.parse(e.target.result);
       if(!parsed || !Array.isArray(parsed.customers)) throw new Error("形式が違います");
-      parsed.customers.forEach(migrateCustomer);
       if(!confirm("現在のデータを読み込んだバックアップで置き換えます。よろしいですか？")) return;
+      const photos = parsed.photos || {};
+      delete parsed.photos;
+      parsed.customers.forEach(migrateCustomer);
       state = parsed;
       selectedCustomerId = null;
       saveState();
-      setTab("list");
-      showToast("バックアップを読み込みました");
+      Promise.all(Object.keys(photos).map(k=> savePhoto(k, photos[k]))).then(()=>{
+        setTab("list");
+        showToast("バックアップを読み込みました");
+      });
     }catch(err){
       alert("読み込みに失敗しました。ファイル形式を確認してください。");
       console.error(err);
@@ -931,6 +1257,8 @@ document.getElementById("headerSearchBtn").addEventListener("click", ()=>{
   }, 50);
 });
 document.getElementById("headerAddBtn").addEventListener("click", ()=>openCustomerModal(null));
+document.getElementById("headerSettingsBtn").addEventListener("click", openSettingsModal);
+document.getElementById("settingsModalClose").addEventListener("click", closeSettingsModal);
 
 document.querySelectorAll(".nav-item").forEach(btn=>{
   btn.addEventListener("click", ()=>setTab(btn.dataset.tab));
@@ -951,22 +1279,34 @@ document.getElementById("visitModalSave").addEventListener("click", saveVisitMod
 document.getElementById("visitPhotoInput").addEventListener("change", (e)=>{
   const file = e.target.files[0];
   if(!file) return;
-  resizeImageFile(file, 700, 0.8, (dataUrl)=>{
+  resizeImageFile(file, 640, 0.72, (dataUrl)=>{
     if(dataUrl){
       pendingVisitPhoto = dataUrl;
-      const preview = document.getElementById("visitPhotoPreview");
-      preview.src = dataUrl;
-      preview.style.display = "block";
+      setVisitPhotoPreview(dataUrl);
     }else{
       showToast("画像の読み込みに失敗しました");
     }
   });
+});
+document.getElementById("visitPhotoClearBtn").addEventListener("click", ()=>{
+  pendingVisitPhoto = null;
+  document.getElementById("visitPhotoInput").value = "";
+  setVisitPhotoPreview(null);
 });
 
 document.getElementById("importFileInput").addEventListener("change", (e)=>{
   const file = e.target.files[0];
   if(file) importBackup(file);
   e.target.value = "";
+});
+document.getElementById("exportBtn").addEventListener("click", exportBackup);
+document.getElementById("importBtn").addEventListener("click", ()=>document.getElementById("importFileInput").click());
+
+document.getElementById("lightboxCloseBtn").addEventListener("click", closeLightbox);
+document.getElementById("lightboxGoToCustomer").addEventListener("click", ()=>{
+  selectedCustomerId = lightboxCustomerId;
+  closeLightbox();
+  setTab("home");
 });
 
 document.querySelectorAll(".modal-overlay").forEach(overlay=>{
@@ -976,8 +1316,15 @@ document.querySelectorAll(".modal-overlay").forEach(overlay=>{
 });
 
 /* ---------- 初期化 ---------- */
-loadState();
-setTab("list");
+async function init(){
+  loadState();
+  for(const c of state.customers){
+    await migrateLegacyPhoto(c);
+  }
+  saveState();
+  setTab("list");
+}
+init();
 </script>
 </body>
 </html>
