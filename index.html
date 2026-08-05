@@ -2,18 +2,27 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>顧客管理ツール</title>
 <style>
   :root{
-    --bg:#faf6f3;
+    --bg:#fdf2f4;
     --card:#ffffff;
-    --accent:#d98a8a;
-    --accent-dark:#b5646a;
+    --pink:#f2aab8;
+    --pink-dark:#e8899e;
+    --pink-light:#fbdde3;
+    --pink-text:#c85d76;
+    --lavender-bg:#ddd0f2;
+    --lavender-text:#8a63c9;
+    --blue-bg:#c7e2f5;
+    --blue-text:#4f7cc9;
+    --cream-bg:#f3e4b8;
+    --cream-text:#a8802f;
     --text:#3a3230;
-    --sub:#8a7d78;
-    --border:#eadfda;
+    --sub:#9a8d90;
+    --border:#f2e0e4;
     --danger:#c65b5b;
+    --input-bg:#f7eef1;
   }
   *{box-sizing:border-box;}
   body{
@@ -22,86 +31,92 @@
     background:var(--bg);
     color:var(--text);
   }
-  header{
-    background:var(--accent);
-    color:#fff;
-    padding:16px 20px;
+
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--bg);
+    position:relative;
+  }
+
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:30;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    padding:14px 16px;
     display:flex;
     align-items:center;
     justify-content:space-between;
-    flex-wrap:wrap;
     gap:8px;
   }
-  header h1{
-    font-size:1.2rem;
-    margin:0;
-    font-weight:600;
-  }
-  .header-actions{
-    display:flex;
-    gap:8px;
-  }
-  .header-actions button{
-    background:rgba(255,255,255,0.18);
-    border:1px solid rgba(255,255,255,0.5);
-    color:#fff;
-    padding:6px 12px;
-    border-radius:6px;
-    cursor:pointer;
-    font-size:0.85rem;
-  }
-  .header-actions button:hover{
-    background:rgba(255,255,255,0.3);
-  }
-  .layout{
-    display:flex;
-    height:calc(100vh - 60px);
-  }
-  .sidebar{
-    width:300px;
-    min-width:240px;
-    border-right:1px solid var(--border);
-    background:var(--card);
-    display:flex;
-    flex-direction:column;
-  }
-  .sidebar-top{
-    padding:14px;
-    border-bottom:1px solid var(--border);
-  }
-  .sidebar-top input[type="text"]{
-    width:100%;
-    padding:8px 10px;
-    border:1px solid var(--border);
-    border-radius:6px;
-    font-size:0.9rem;
-  }
-  .add-btn{
-    width:100%;
-    margin-top:10px;
-    padding:9px;
-    background:var(--accent);
-    color:#fff;
+  .topbar-left{display:flex;align-items:center;gap:8px;}
+  .topbar-left .logo-ribbon{font-size:1.3rem;line-height:1;}
+  .topbar h1{font-size:1.05rem;margin:0;font-weight:700;color:var(--text);}
+  .topbar-actions{display:flex;gap:4px;}
+  .icon-btn{
+    width:38px;height:38px;
+    border-radius:50%;
     border:none;
-    border-radius:6px;
+    background:transparent;
+    color:var(--pink-dark);
+    display:flex;align-items:center;justify-content:center;
     cursor:pointer;
-    font-size:0.9rem;
   }
-  .add-btn:hover{background:var(--accent-dark);}
-  .customer-list{
-    overflow-y:auto;
-    flex:1;
+  .icon-btn:hover{background:var(--pink-light);}
+  .icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+  .screen{display:none;padding:18px 16px 110px;}
+  .screen.active{display:block;}
+
+  .bottom-nav{
+    position:fixed;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:100%;
+    max-width:480px;
+    background:#fff;
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:space-around;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index:40;
   }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    background:none;border:none;color:var(--sub);
+    font-size:0.68rem;padding:6px 8px;cursor:pointer;flex:1;
+  }
+  .nav-item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .nav-item.active{color:var(--pink-dark);font-weight:600;}
+
+  .search-bar-wrap{position:relative;margin-bottom:14px;}
+  .search-bar-wrap svg{
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:18px;height:18px;fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .search-bar-wrap input[type="text"]{
+    width:100%;
+    padding:11px 14px 11px 38px;
+    border:none;
+    border-radius:24px;
+    background:var(--input-bg);
+    font-size:16px;
+  }
+
+  .customer-list{}
   .customer-item{
     display:flex;
     align-items:center;
     gap:10px;
-    padding:10px 14px;
+    padding:12px 4px;
     border-bottom:1px solid var(--border);
     cursor:pointer;
   }
-  .customer-item:hover{background:#fdf3f0;}
-  .customer-item.active{background:#fbe8e4;}
+  .customer-item:active{background:var(--pink-light);}
   .icon-avatar{
     border-radius:50%;
     display:flex;
@@ -109,19 +124,9 @@
     justify-content:center;
     font-weight:700;
     flex-shrink:0;
-    border:2px solid rgba(255,255,255,0.7);
   }
-  .icon-avatar.small{
-    width:42px;
-    height:42px;
-    font-size:0.95rem;
-    border-width:1px;
-  }
-  .icon-avatar.large{
-    width:96px;
-    height:96px;
-    font-size:1.8rem;
-  }
+  .icon-avatar.small{width:44px;height:44px;font-size:1rem;}
+  .icon-avatar.large{width:76px;height:76px;font-size:1.5rem;}
   .badge{
     display:inline-block;
     padding:2px 10px;
@@ -132,40 +137,32 @@
     vertical-align:middle;
     white-space:nowrap;
   }
-  .badge-new{background:#e4f2e6;color:#3f7d4f;}
-  .badge-repeat{background:#eee3f7;color:#7a4fae;}
-  .ci-info{overflow:hidden;}
+  .badge-new{background:var(--pink-light);color:var(--pink-text);}
+  .badge-repeat{background:#fff;color:var(--sub);border:1px solid var(--border);}
+  .ci-info{overflow:hidden;flex:1;}
   .ci-name{font-weight:600;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ci-sub{font-size:0.76rem;color:var(--sub);}
+  .ci-sub{font-size:0.76rem;color:var(--sub);margin-top:2px;}
+  .chev{width:18px;height:18px;flex-shrink:0;fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .empty-msg{padding:20px;color:var(--sub);font-size:0.85rem;text-align:center;}
-  .main{
-    flex:1;
-    overflow-y:auto;
-    padding:24px;
-  }
-  .placeholder-panel{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    height:100%;
-    color:var(--sub);
-    font-size:0.95rem;
-    text-align:center;
-  }
+
+  .empty-state{padding:50px 16px;text-align:center;color:var(--sub);}
+  .empty-state-emoji{font-size:2.4rem;margin-bottom:10px;}
+  .empty-state-text{font-size:0.9rem;margin:0 0 18px 0;}
+
   .profile-card{
     background:var(--card);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:20px;
+    border-radius:18px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    padding:18px;
     display:flex;
-    gap:20px;
-    align-items:center;
+    gap:16px;
+    align-items:flex-start;
     flex-wrap:wrap;
-    margin-bottom:20px;
+    margin-bottom:18px;
   }
   .profile-info{flex:1;min-width:180px;}
   .profile-name{
-    font-size:1.3rem;
+    font-size:1.2rem;
     font-weight:700;
     margin:0 0 4px 0;
   }
@@ -177,21 +174,23 @@
     margin-top:10px;
   }
   .btn{
-    padding:7px 14px;
-    border-radius:6px;
+    padding:11px 16px;
+    border-radius:14px;
     border:1px solid var(--border);
     background:#fff;
     cursor:pointer;
-    font-size:0.85rem;
+    font-size:0.88rem;
     color:var(--text);
+    min-height:42px;
   }
-  .btn:hover{background:#f6ece8;}
+  .btn:hover{background:var(--pink-light);}
   .btn.primary{
-    background:var(--accent);
+    background:var(--pink);
     color:#fff;
-    border-color:var(--accent);
+    border-color:var(--pink);
+    font-weight:600;
   }
-  .btn.primary:hover{background:var(--accent-dark);}
+  .btn.primary:hover{background:var(--pink-dark);}
   .btn.danger{
     color:var(--danger);
     border-color:#ecd3d3;
@@ -202,11 +201,12 @@
     font-weight:700;
     margin:0 0 12px 0;
   }
-  .visit-card{
+  .visit-card, .settings-card{
     background:var(--card);
-    border:1px solid var(--border);
-    border-radius:10px;
+    border-radius:18px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
     padding:18px;
+    margin-bottom:16px;
   }
   table{
     width:100%;
@@ -215,15 +215,15 @@
   }
   th,td{
     text-align:left;
-    padding:9px 8px;
+    padding:9px 6px;
     border-bottom:1px solid var(--border);
     vertical-align:top;
   }
-  th{color:var(--sub);font-weight:600;font-size:0.8rem;}
+  th{color:var(--sub);font-weight:600;font-size:0.78rem;}
   td.note-cell{white-space:pre-wrap;word-break:break-word;}
   .color-note-line{
     font-size:0.8rem;
-    color:#9c7a3d;
+    color:var(--cream-text);
     margin-top:4px;
     white-space:pre-wrap;
     word-break:break-word;
@@ -233,8 +233,7 @@
     width:100%;
     aspect-ratio:16/9;
     object-fit:cover;
-    border-radius:10px;
-    border:1px solid var(--border);
+    border-radius:14px;
     display:block;
   }
   .latest-photo-caption{
@@ -250,6 +249,21 @@
     border:none;
   }
   .no-visits{color:var(--sub);font-size:0.85rem;padding:10px 0;}
+  .visit-table-wrap{overflow-x:auto;}
+
+  .record-item{
+    display:flex;gap:12px;padding:12px 4px;
+    border-bottom:1px solid var(--border);cursor:pointer;
+  }
+  .record-item:active{background:var(--pink-light);}
+  .record-info{flex:1;min-width:0;}
+  .record-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;}
+  .record-name{font-weight:600;font-size:0.9rem;}
+  .record-date{font-size:0.76rem;color:var(--sub);white-space:nowrap;}
+  .record-note{font-size:0.82rem;color:var(--text);margin-top:3px;white-space:pre-wrap;word-break:break-word;}
+
+  .settings-btn{width:100%;margin-bottom:10px;}
+  .settings-btn:last-child{margin-bottom:0;}
 
   /* modal */
   .modal-overlay{
@@ -265,7 +279,7 @@
   .modal-overlay.show{display:flex;}
   .modal{
     background:#fff;
-    border-radius:10px;
+    border-radius:18px;
     padding:22px;
     width:100%;
     max-width:420px;
@@ -286,38 +300,40 @@
     width:100%;
     padding:10px 10px;
     border:1px solid var(--border);
-    border-radius:6px;
+    border-radius:10px;
     font-size:16px;
     font-family:inherit;
+    background:var(--input-bg);
   }
   .field textarea{resize:vertical;min-height:70px;}
   .type-toggle-row{display:flex;gap:8px;margin-top:4px;}
   .type-toggle{
     flex:1;
-    padding:9px;
+    padding:10px;
     border:1px solid var(--border);
-    border-radius:6px;
+    border-radius:14px;
     background:#fff;
     cursor:pointer;
     font-size:0.88rem;
     text-align:center;
   }
   .type-toggle.selected{
-    background:var(--accent);
+    background:var(--pink);
     color:#fff;
-    border-color:var(--accent);
+    border-color:var(--pink);
+    font-weight:600;
   }
   .swatch-row{display:flex;gap:12px;margin-top:4px;}
   .swatch{
-    width:34px;
-    height:34px;
+    width:36px;
+    height:36px;
     border-radius:50%;
     border:2px solid transparent;
     cursor:pointer;
     padding:0;
   }
   .swatch.selected{
-    border-color:var(--text);
+    border-color:var(--pink-dark);
     box-shadow:0 0 0 2px #fff inset;
   }
   .modal-actions{
@@ -326,13 +342,14 @@
     gap:8px;
     margin-top:6px;
   }
+  .modal-actions .btn{min-height:44px;}
   .photo-preview{
-    width:100px;height:100px;border-radius:8px;object-fit:cover;
+    width:100px;height:100px;border-radius:12px;object-fit:cover;
     border:1px solid var(--border);margin-top:6px;
   }
   #toast{
     position:fixed;
-    bottom:20px;
+    bottom:80px;
     left:50%;
     transform:translateX(-50%);
     background:#3a3230;
@@ -346,73 +363,49 @@
     z-index:100;
   }
   #toast.show{opacity:0.92;}
-
-  .back-btn{
-    display:none;
-    align-items:center;
-    gap:4px;
-    background:none;
-    border:none;
-    color:var(--accent-dark);
-    font-size:0.95rem;
-    font-weight:600;
-    padding:6px 0 14px 0;
-    margin:0;
-    cursor:pointer;
-  }
-
-  /* ---- スマホ向け調整 ---- */
-  @media (max-width: 768px){
-    header{padding:14px 16px;}
-    header h1{font-size:1.05rem;}
-    .header-actions button{font-size:0.8rem;padding:9px 11px;min-height:38px;}
-    .layout{height:calc(100vh - 58px);}
-    .layout .sidebar{width:100%;min-width:0;display:flex;}
-    .layout .main{display:none;width:100%;padding:16px;}
-    .layout.detail-open .sidebar{display:none;}
-    .layout.detail-open .main{display:block;}
-    .back-btn{display:flex;}
-    .sidebar-top{padding:12px;}
-    .customer-item{padding:14px;}
-    .thumb, .thumb-placeholder{width:46px;height:46px;}
-    .btn{padding:11px 14px;font-size:0.92rem;min-height:42px;}
-    .add-btn{padding:13px;font-size:0.95rem;min-height:44px;}
-    .profile-card{padding:16px;gap:14px;}
-    .icon-avatar.large{width:76px;height:76px;font-size:1.5rem;}
-    .profile-name{font-size:1.15rem;}
-    .visit-card{padding:14px;}
-    .visit-table-wrap{overflow-x:auto;}
-    .photo-preview{width:84px;height:84px;}
-    table{font-size:0.82rem;}
-    th,td{padding:9px 5px;}
-    .visit-del{padding:6px 4px;font-size:0.82rem;}
-    .modal{padding:18px;}
-    .modal-actions .btn{min-height:44px;}
-  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>💇 顧客管理ツール</h1>
-  <div class="header-actions">
-    <button id="exportBtn">バックアップを保存</button>
-    <button id="importBtn">バックアップを読み込み</button>
-  </div>
-</header>
-
-<div class="layout" id="layout">
-  <div class="sidebar">
-    <div class="sidebar-top">
-      <input type="text" id="searchInput" placeholder="名前で検索...">
-      <button class="add-btn" id="newCustomerBtn">＋ 新規顧客を追加</button>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo-ribbon">🎀</span>
+      <h1 id="topbarTitle">顧客一覧</h1>
     </div>
-    <div class="customer-list" id="customerList"></div>
-  </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="headerSearchBtn" aria-label="検索">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="icon-btn" id="headerAddBtn" aria-label="新規顧客を追加">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
 
-  <div class="main" id="mainPanel">
-    <div class="placeholder-panel">左の一覧から顧客を選ぶか、「新規顧客を追加」から始めてください</div>
-  </div>
+  <main class="screen" id="screenHome"></main>
+  <main class="screen" id="screenList"></main>
+  <main class="screen" id="screenRecords"></main>
+  <main class="screen" id="screenSettings"></main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      <span>ホーム</span>
+    </button>
+    <button class="nav-item" data-tab="list">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.3"/><path d="M15.3 14.3c2.7.4 4.2 2.3 4.2 5.7"/></svg>
+      <span>顧客一覧</span>
+    </button>
+    <button class="nav-item" data-tab="records">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+      <span>記録</span>
+    </button>
+    <button class="nav-item" data-tab="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2.1 2.1 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2.1 2.1 0 11-4.2 0v-.1A1.7 1.7 0 008.6 19.6a1.7 1.7 0 00-1.9.3l-.1.1a2.1 2.1 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H2.4a2.1 2.1 0 110-4.2h.1A1.7 1.7 0 004.4 8.6a1.7 1.7 0 00-.3-1.9l-.1-.1a2.1 2.1 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V2.4a2.1 2.1 0 114.2 0v.1A1.7 1.7 0 0015.4 4.4a1.7 1.7 0 001.9-.3l.1-.1a2.1 2.1 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.6 1h.1a2.1 2.1 0 110 4.2h-.1a1.7 1.7 0 00-1.6 1z"/></svg>
+      <span>設定</span>
+    </button>
+  </nav>
 </div>
 
 <!-- 新規/編集 顧客モーダル -->
@@ -433,10 +426,10 @@
     <div class="field">
       <label>アイコンの色</label>
       <div class="swatch-row" id="swatchRow">
-        <button type="button" class="swatch" data-color="blue" style="background:#4f7cc9;" aria-label="青"></button>
-        <button type="button" class="swatch" data-color="red" style="background:#d9534f;" aria-label="赤"></button>
-        <button type="button" class="swatch" data-color="yellow" style="background:#e0a72e;" aria-label="黄"></button>
-        <button type="button" class="swatch" data-color="black" style="background:#3a3230;" aria-label="黒"></button>
+        <button type="button" class="swatch" data-color="pink" style="background:var(--pink-light);" aria-label="ピンク"></button>
+        <button type="button" class="swatch" data-color="lavender" style="background:var(--lavender-bg);" aria-label="ラベンダー"></button>
+        <button type="button" class="swatch" data-color="blue" style="background:var(--blue-bg);" aria-label="ブルー"></button>
+        <button type="button" class="swatch" data-color="cream" style="background:var(--cream-bg);" aria-label="クリーム"></button>
       </div>
     </div>
     <div class="modal-actions">
@@ -481,16 +474,21 @@
 const STORAGE_KEY = "salon_customer_tool_v1";
 let state = { customers: [] };
 let selectedCustomerId = null;
+let currentTab = "list";
+let searchQuery = "";
 
 const ICON_COLORS = {
-  blue:   { bg: "#4f7cc9", text: "#fff" },
-  red:    { bg: "#d9534f", text: "#fff" },
-  yellow: { bg: "#e0a72e", text: "#3a3230" },
-  black:  { bg: "#3a3230", text: "#fff" }
+  pink:     { bg: "#f8ccd4", text: "#c85d76" },
+  lavender: { bg: "#ddd0f2", text: "#8a63c9" },
+  blue:     { bg: "#c7e2f5", text: "#4f7cc9" },
+  cream:    { bg: "#f3e4b8", text: "#a8802f" }
 };
+const OLD_COLOR_MIGRATION = { blue: "blue", red: "pink", yellow: "cream", black: "lavender" };
+
+const SVG_CHEVRON = `<svg class="chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
 
 function avatarHtml(customer, sizeClass){
-  const colorKey = ICON_COLORS[customer.iconColor] ? customer.iconColor : "blue";
+  const colorKey = ICON_COLORS[customer.iconColor] ? customer.iconColor : "pink";
   const c = ICON_COLORS[colorKey];
   const letter = (customer.name || "?").trim().slice(0,1) || "?";
   return `<div class="icon-avatar ${sizeClass}" style="background:${c.bg};color:${c.text};">${escapeHtml(letter)}</div>`;
@@ -498,6 +496,17 @@ function avatarHtml(customer, sizeClass){
 function typeBadgeHtml(customer){
   if(customer.customerType === "repeat") return `<span class="badge badge-repeat">リピーター</span>`;
   return `<span class="badge badge-new">新規</span>`;
+}
+
+function migrateCustomer(c){
+  if(!ICON_COLORS[c.iconColor]){
+    c.iconColor = OLD_COLOR_MIGRATION[c.iconColor] || "pink";
+  }
+  if(c.customerType !== "new" && c.customerType !== "repeat"){
+    c.customerType = "new";
+  }
+  if(typeof c.photo === "undefined") c.photo = null;
+  if(!Array.isArray(c.visits)) c.visits = [];
 }
 
 function loadState(){
@@ -510,6 +519,8 @@ function loadState(){
   }catch(e){
     console.warn("読み込みに失敗しました", e);
   }
+  state.customers.forEach(migrateCustomer);
+  saveState();
 }
 function saveState(){
   try{
@@ -538,63 +549,42 @@ function fmtDate(d){
   if(parts.length!==3) return d;
   return `${parts[0]}/${parts[1]}/${parts[2]}`;
 }
-
-function renderCustomerList(){
-  const listEl = document.getElementById("customerList");
-  const query = document.getElementById("searchInput").value.trim().toLowerCase();
-  const filtered = state.customers
-    .filter(c => c.name.toLowerCase().includes(query))
-    .sort((a,b)=>{
-      const av = sortedVisits(a), bv = sortedVisits(b);
-      const ad = av.length ? av[av.length-1].date : "";
-      const bd = bv.length ? bv[bv.length-1].date : "";
-      return bd.localeCompare(ad);
-    });
-
-  if(filtered.length===0){
-    listEl.innerHTML = `<div class="empty-msg">${state.customers.length===0 ? "まだ顧客が登録されていません" : "該当する顧客がいません"}</div>`;
-    return;
-  }
-
-  listEl.innerHTML = "";
-  filtered.forEach(c=>{
-    const visits = sortedVisits(c);
-    const lastVisit = visits.length ? visits[visits.length-1] : null;
-    const item = document.createElement("div");
-    item.className = "customer-item" + (c.id===selectedCustomerId ? " active" : "");
-    item.innerHTML = `
-      ${avatarHtml(c, "small")}
-      <div class="ci-info">
-        <div class="ci-name">${escapeHtml(c.name)}</div>
-        <div class="ci-sub">${typeBadgeHtml(c)} ${visits.length}回来店${lastVisit ? " ・最終 "+fmtDate(lastVisit.date) : ""}</div>
-      </div>
-    `;
-    item.addEventListener("click", ()=>{
-      selectedCustomerId = c.id;
-      document.getElementById("layout").classList.add("detail-open");
-      renderAll();
-    });
-    listEl.appendChild(item);
-  });
-}
-
 function escapeHtml(str){
   const div = document.createElement("div");
   div.textContent = str;
   return div.innerHTML;
 }
 
-function renderMainPanel(){
-  const main = document.getElementById("mainPanel");
+/* ---------- タブ切り替え ---------- */
+const TAB_TITLES = { home: "顧客管理", list: "顧客一覧", records: "来店記録", settings: "設定" };
+function setTab(tab){
+  currentTab = tab;
+  renderAll();
+  document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
+  document.getElementById("screen" + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(btn=>{
+    btn.classList.toggle("active", btn.dataset.tab === tab);
+  });
+  document.getElementById("topbarTitle").textContent = TAB_TITLES[tab];
+}
+
+/* ---------- ホーム画面 ---------- */
+function renderHomeScreen(){
+  const el = document.getElementById("screenHome");
   const customer = state.customers.find(c=>c.id===selectedCustomerId);
   if(!customer){
-    main.innerHTML = `<div class="placeholder-panel">左の一覧から顧客を選ぶか、「新規顧客を追加」から始めてください</div>`;
+    el.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-emoji">🎀</div>
+        <p class="empty-state-text">顧客一覧から選ぶと、ここに詳細が表示されます</p>
+        <button class="btn primary" id="homeAddBtn">＋ 新規顧客を追加</button>
+      </div>`;
+    document.getElementById("homeAddBtn").addEventListener("click", ()=>openCustomerModal(null));
     return;
   }
-  const visits = sortedVisits(customer).reverse(); // newest first for display
+  const visits = sortedVisits(customer).reverse();
 
-  main.innerHTML = `
-    <button class="back-btn" id="backToListBtn">← 一覧に戻る</button>
+  el.innerHTML = `
     <div class="profile-card">
       ${avatarHtml(customer, "large")}
       <div class="profile-info">
@@ -614,7 +604,7 @@ function renderMainPanel(){
       ${visits.length===0
         ? `<div class="no-visits">まだ来店記録がありません。「来店を記録」から追加してください。</div>`
         : `<div class="visit-table-wrap"><table>
-            <thead><tr><th style="width:90px;">回数</th><th style="width:110px;">日付</th><th>備考</th><th style="width:60px;"></th></tr></thead>
+            <thead><tr><th style="width:70px;">回数</th><th style="width:90px;">日付</th><th>備考</th><th style="width:50px;"></th></tr></thead>
             <tbody>
               ${visits.map(v=>{
                 const idx = sortedVisits(customer).findIndex(x=>x.id===v.id)+1;
@@ -634,23 +624,135 @@ function renderMainPanel(){
   document.getElementById("addVisitBtn").addEventListener("click", ()=>openVisitModal(customer.id));
   document.getElementById("editCustomerBtn").addEventListener("click", ()=>openCustomerModal(customer.id));
   document.getElementById("deleteCustomerBtn").addEventListener("click", ()=>deleteCustomer(customer.id));
-  document.getElementById("backToListBtn").addEventListener("click", ()=>{
-    document.getElementById("layout").classList.remove("detail-open");
-  });
-  main.querySelectorAll(".visit-del").forEach(btn=>{
+  el.querySelectorAll(".visit-del").forEach(btn=>{
     btn.addEventListener("click", ()=>deleteVisit(customer.id, btn.dataset.visitId));
   });
 }
 
+/* ---------- 顧客一覧画面 ---------- */
+function renderListScreen(){
+  const el = document.getElementById("screenList");
+  el.innerHTML = `
+    <div class="search-bar-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="名前で検索...">
+    </div>
+    <div class="customer-list" id="customerList"></div>
+  `;
+  const searchInput = document.getElementById("searchInput");
+  searchInput.value = searchQuery;
+  searchInput.addEventListener("input", (e)=>{
+    searchQuery = e.target.value;
+    renderCustomerListItems();
+  });
+  renderCustomerListItems();
+}
+function renderCustomerListItems(){
+  const listEl = document.getElementById("customerList");
+  if(!listEl) return;
+  const query = (searchQuery || "").trim().toLowerCase();
+  const filtered = state.customers
+    .filter(c => c.name.toLowerCase().includes(query))
+    .sort((a,b)=>{
+      const av = sortedVisits(a), bv = sortedVisits(b);
+      const ad = av.length ? av[av.length-1].date : "";
+      const bd = bv.length ? bv[bv.length-1].date : "";
+      return bd.localeCompare(ad);
+    });
+
+  if(filtered.length===0){
+    listEl.innerHTML = `<div class="empty-msg">${state.customers.length===0 ? "まだ顧客が登録されていません" : "該当する顧客がいません"}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = "";
+  filtered.forEach(c=>{
+    const visits = sortedVisits(c);
+    const lastVisit = visits.length ? visits[visits.length-1] : null;
+    const item = document.createElement("div");
+    item.className = "customer-item";
+    item.innerHTML = `
+      ${avatarHtml(c, "small")}
+      <div class="ci-info">
+        <div class="ci-name">${escapeHtml(c.name)}${typeBadgeHtml(c)}</div>
+        <div class="ci-sub">来店回数: ${visits.length}回${lastVisit ? " ・最終 "+fmtDate(lastVisit.date) : ""}</div>
+      </div>
+      ${SVG_CHEVRON}
+    `;
+    item.addEventListener("click", ()=>{
+      selectedCustomerId = c.id;
+      setTab("home");
+    });
+    listEl.appendChild(item);
+  });
+}
+
+/* ---------- 記録画面 ---------- */
+function renderRecordsScreen(){
+  const el = document.getElementById("screenRecords");
+  const rows = [];
+  state.customers.forEach(c=>{
+    c.visits.forEach(v=> rows.push({ customer: c, visit: v }));
+  });
+  rows.sort((a,b)=> b.visit.date.localeCompare(a.visit.date));
+
+  if(rows.length===0){
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-emoji">📖</div><p class="empty-state-text">まだ来店記録がありません</p></div>`;
+    return;
+  }
+
+  el.innerHTML = rows.map(r=>`
+    <div class="record-item" data-customer-id="${r.customer.id}">
+      ${avatarHtml(r.customer, "small")}
+      <div class="record-info">
+        <div class="record-top">
+          <span class="record-name">${escapeHtml(r.customer.name)}</span>
+          <span class="record-date">${fmtDate(r.visit.date)}</span>
+        </div>
+        ${r.visit.note ? `<div class="record-note">${escapeHtml(r.visit.note)}</div>` : ``}
+        ${r.visit.colorNote ? `<div class="color-note-line">🎨 ${escapeHtml(r.visit.colorNote)}</div>` : ``}
+      </div>
+    </div>
+  `).join("");
+
+  el.querySelectorAll(".record-item").forEach(item=>{
+    item.addEventListener("click", ()=>{
+      selectedCustomerId = item.dataset.customerId;
+      setTab("home");
+    });
+  });
+}
+
+/* ---------- 設定画面 ---------- */
+function renderSettingsScreen(){
+  const el = document.getElementById("screenSettings");
+  const totalVisits = state.customers.reduce((sum,c)=>sum+c.visits.length, 0);
+  el.innerHTML = `
+    <div class="settings-card">
+      <p class="section-title">データ状況</p>
+      <p class="profile-meta">登録顧客数: ${state.customers.length}人 ・ 来店記録: ${totalVisits}件</p>
+    </div>
+    <div class="settings-card">
+      <p class="section-title">バックアップ</p>
+      <button class="btn primary settings-btn" id="exportBtn">バックアップを保存</button>
+      <button class="btn settings-btn" id="importBtn">バックアップを読み込み</button>
+    </div>
+  `;
+  document.getElementById("exportBtn").addEventListener("click", exportBackup);
+  document.getElementById("importBtn").addEventListener("click", ()=>document.getElementById("importFileInput").click());
+}
+
 function renderAll(){
-  renderCustomerList();
-  renderMainPanel();
+  renderHomeScreen();
+  renderListScreen();
+  renderRecordsScreen();
+  renderSettingsScreen();
 }
 
 /* ---------- 顧客の追加/編集 ---------- */
 let customerModalEditId = null;
 let customerModalType = "new";
-let customerModalColor = "blue";
+let customerModalColor = "pink";
 
 function updateTypeToggleUI(){
   document.querySelectorAll("#typeToggleRow .type-toggle").forEach(btn=>{
@@ -669,7 +771,7 @@ function openCustomerModal(editId){
   const existing = editId ? state.customers.find(c=>c.id===editId) : null;
   nameInput.value = existing ? existing.name : "";
   customerModalType = existing && existing.customerType === "repeat" ? "repeat" : "new";
-  customerModalColor = existing && ICON_COLORS[existing.iconColor] ? existing.iconColor : "blue";
+  customerModalColor = existing && ICON_COLORS[existing.iconColor] ? existing.iconColor : "pink";
   updateTypeToggleUI();
   updateSwatchUI();
   document.getElementById("customerModal").classList.add("show");
@@ -697,11 +799,10 @@ function saveCustomerModal(){
     };
     state.customers.push(newCustomer);
     selectedCustomerId = newCustomer.id;
-    document.getElementById("layout").classList.add("detail-open");
   }
   saveState();
   closeCustomerModal();
-  renderAll();
+  setTab("home");
 }
 function deleteCustomer(id){
   const c = state.customers.find(c=>c.id===id);
@@ -710,7 +811,6 @@ function deleteCustomer(id){
   state.customers = state.customers.filter(x=>x.id!==id);
   if(selectedCustomerId===id){
     selectedCustomerId = null;
-    document.getElementById("layout").classList.remove("detail-open");
   }
   saveState();
   renderAll();
@@ -801,11 +901,12 @@ function importBackup(file){
     try{
       const parsed = JSON.parse(e.target.result);
       if(!parsed || !Array.isArray(parsed.customers)) throw new Error("形式が違います");
+      parsed.customers.forEach(migrateCustomer);
       if(!confirm("現在のデータを読み込んだバックアップで置き換えます。よろしいですか？")) return;
       state = parsed;
       selectedCustomerId = null;
       saveState();
-      renderAll();
+      setTab("list");
       showToast("バックアップを読み込みました");
     }catch(err){
       alert("読み込みに失敗しました。ファイル形式を確認してください。");
@@ -816,7 +917,19 @@ function importBackup(file){
 }
 
 /* ---------- イベント設定 ---------- */
-document.getElementById("newCustomerBtn").addEventListener("click", ()=>openCustomerModal(null));
+document.getElementById("headerSearchBtn").addEventListener("click", ()=>{
+  setTab("list");
+  setTimeout(()=>{
+    const input = document.getElementById("searchInput");
+    if(input) input.focus();
+  }, 50);
+});
+document.getElementById("headerAddBtn").addEventListener("click", ()=>openCustomerModal(null));
+
+document.querySelectorAll(".nav-item").forEach(btn=>{
+  btn.addEventListener("click", ()=>setTab(btn.dataset.tab));
+});
+
 document.getElementById("customerModalCancel").addEventListener("click", closeCustomerModal);
 document.getElementById("customerModalSave").addEventListener("click", saveCustomerModal);
 document.getElementById("customerNameInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter") saveCustomerModal(); });
@@ -844,10 +957,6 @@ document.getElementById("visitPhotoInput").addEventListener("change", (e)=>{
   });
 });
 
-document.getElementById("searchInput").addEventListener("input", renderCustomerList);
-
-document.getElementById("exportBtn").addEventListener("click", exportBackup);
-document.getElementById("importBtn").addEventListener("click", ()=>document.getElementById("importFileInput").click());
 document.getElementById("importFileInput").addEventListener("change", (e)=>{
   const file = e.target.files[0];
   if(file) importBackup(file);
@@ -862,7 +971,7 @@ document.querySelectorAll(".modal-overlay").forEach(overlay=>{
 
 /* ---------- 初期化 ---------- */
 loadState();
-renderAll();
+setTab("list");
 </script>
 </body>
 </html>
