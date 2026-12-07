@@ -591,6 +591,21 @@
       <button class="btn primary settings-btn" id="exportBtn">バックアップを保存</button>
       <button class="btn settings-btn" id="importBtn">バックアップを読み込み</button>
     </div>
+    <div class="settings-card" style="box-shadow:none;border:1px solid var(--border);">
+      <p class="section-title">自動バックアップ</p>
+      <p class="profile-meta" id="driveStatus"></p>
+      <div id="driveSetupArea">
+        <div class="field" style="margin:10px 0;">
+          <input type="text" id="driveCodeInput" placeholder="設定コードを貼り付け(HCM1:...)" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <button class="btn primary settings-btn" id="driveSetupBtn">設定する</button>
+      </div>
+      <div id="driveActiveArea" style="display:none;">
+        <button class="btn primary settings-btn" id="driveRunBtn" style="margin-top:10px;">今すぐドライブへ送信</button>
+        <button class="btn settings-btn" id="driveRestoreBtn">ドライブから復元</button>
+        <button class="btn settings-btn" id="driveOffBtn">自動バックアップを解除</button>
+      </div>
+    </div>
     <div class="modal-actions">
       <button class="btn" id="settingsModalClose">閉じる</button>
     </div>
@@ -1061,6 +1076,7 @@ async function openSettingsModal(){
   const totalPhotos = state.customers.reduce((sum,c)=>sum + c.visits.filter(v=>v.hasPhoto).length, 0);
   document.getElementById("settingsStats").textContent =
     `登録顧客数: ${state.customers.length}人 ・ 来店記録: ${totalVisits}件 ・ 写真: ${totalPhotos}枚`;
+  renderDriveStatus();
   document.getElementById("settingsModal").classList.add("show");
   const bytes = await estimatePhotoBytes();
   const sizeText = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes/1024))}KB` : `${(bytes/1024/1024).toFixed(1)}MB`;
@@ -1321,6 +1337,165 @@ function importBackup(file){
   reader.readAsText(file);
 }
 
+
+/* ---------- Googleドライブへの自動バックアップ ---------- */
+// 受け口は Google Apps Script(設定手順.md を参照)。URLと合言葉は「設定コード」としてこの端末にだけ保存する
+const DRIVE_CFG_KEY = "salon_customer_tool_drive_cfg";
+const DRIVE_LAST_KEY = "salon_customer_tool_drive_last_at";
+const DRIVE_UPLOADED_KEY = "salon_customer_tool_drive_uploaded";
+const AUTO_BACKUP_DAYS = 7;
+let driveBusy = false;
+
+function getDriveCfg(){
+  try{ return JSON.parse(localStorage.getItem(DRIVE_CFG_KEY) || "null"); }catch(e){ return null; }
+}
+function parseSetupCode(code){
+  code = (code || "").trim();
+  if(!code.startsWith("HCM1:")) throw new Error("設定コードの形式が違います");
+  let b64 = code.slice(5).replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length % 4) b64 += "=";
+  const obj = JSON.parse(atob(b64));
+  if(!obj.u || !obj.t || !/^https:\/\/script\.google\.com\//.test(obj.u)) throw new Error("設定コードの中身が正しくありません");
+  return { url: obj.u, token: obj.t };
+}
+function hashStr(str){
+  let h = 5381;
+  for(let i=0;i<str.length;i++){ h = ((h<<5) + h + str.charCodeAt(i)) | 0; }
+  return str.length + ":" + h;
+}
+async function driveCall(req, timeoutMs){
+  const cfg = getDriveCfg();
+  if(!cfg) throw new Error("未設定です");
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), timeoutMs || 90000);
+  try{
+    // Content-Type を指定しない(text/plain)ことで、事前確認なしで送れる
+    const res = await fetch(cfg.url, { method:"POST", body: JSON.stringify({ ...req, token: cfg.token }), redirect:"follow", signal: ctrl.signal });
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error || "送信に失敗しました");
+    return json;
+  }finally{
+    clearTimeout(timer);
+  }
+}
+function renderDriveStatus(extra){
+  const cfg = getDriveCfg();
+  document.getElementById("driveSetupArea").style.display = cfg ? "none" : "block";
+  document.getElementById("driveActiveArea").style.display = cfg ? "block" : "none";
+  let text;
+  if(!cfg){
+    text = "未設定です。設定コードを貼り付けると、週1回、アプリを開いたときに自動でドライブへ保存します。";
+  }else{
+    const last = parseInt(localStorage.getItem(DRIVE_LAST_KEY) || "0", 10);
+    const lastText = last ? new Date(last).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "まだ送信していません";
+    text = `有効(約${AUTO_BACKUP_DAYS}日ごと) ・ 最後の送信: ${lastText}`;
+  }
+  if(extra) text += "\n" + extra;
+  document.getElementById("driveStatus").textContent = text;
+  document.getElementById("driveStatus").style.whiteSpace = "pre-wrap";
+}
+async function runDriveBackup(silent){
+  if(driveBusy || !getDriveCfg()) return false;
+  driveBusy = true;
+  try{
+    renderDriveStatus("送信中…(画面を閉じないでください)");
+    const photos = await loadAllPhotos();
+    let uploaded = {};
+    try{ uploaded = JSON.parse(localStorage.getItem(DRIVE_UPLOADED_KEY) || "{}"); }catch(e){}
+    const keys = Object.keys(photos);
+    let done = 0;
+    for(const key of keys){
+      const h = hashStr(photos[key]);
+      if(uploaded[key] !== h){
+        await driveCall({ action:"putPhoto", key, dataUrl: photos[key] });
+        uploaded[key] = h;
+        localStorage.setItem(DRIVE_UPLOADED_KEY, JSON.stringify(uploaded));
+      }
+      done++;
+      if(done % 5 === 0) renderDriveStatus(`送信中… 写真 ${done}/${keys.length}`);
+    }
+    // 写真を先に送り終えてから顧客データを保存する(データが写真より先に進まないように)
+    await driveCall({ action:"putData", data: JSON.stringify(state) });
+    localStorage.setItem(DRIVE_LAST_KEY, String(Date.now()));
+    markBackedUpNow();
+    renderDriveStatus();
+    showToast(silent ? "Googleドライブに自動バックアップしました" : "ドライブへ送信しました");
+    return true;
+  }catch(err){
+    console.error(err);
+    renderDriveStatus("送信に失敗しました。通信状況を確認して、あとでもう一度お試しください。");
+    if(!silent) alert("ドライブへの送信に失敗しました。\n通信状況を確認して、もう一度お試しください。");
+    return false;
+  }finally{
+    driveBusy = false;
+  }
+}
+function maybeAutoDriveBackup(){
+  if(!getDriveCfg() || state.customers.length === 0) return;
+  const last = parseInt(localStorage.getItem(DRIVE_LAST_KEY) || "0", 10);
+  if(Date.now() - last >= AUTO_BACKUP_DAYS * 86400000){
+    setTimeout(()=>runDriveBackup(true), 2500);
+  }
+}
+async function setupDrive(){
+  const input = document.getElementById("driveCodeInput");
+  try{
+    const cfg = parseSetupCode(input.value);
+    localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify(cfg));
+    renderDriveStatus("接続を確認中…");
+    await driveCall({ action:"ping" }, 30000);
+    input.value = "";
+    localStorage.removeItem(DRIVE_LAST_KEY);
+    localStorage.removeItem(DRIVE_UPLOADED_KEY);
+    renderDriveStatus();
+    showToast("設定しました。最初の送信を始めます");
+    runDriveBackup(false);
+  }catch(err){
+    console.error(err);
+    localStorage.removeItem(DRIVE_CFG_KEY);
+    renderDriveStatus();
+    alert("設定できませんでした。\n設定コードをもう一度コピーして貼り付けてください。\n(" + err.message + ")");
+  }
+}
+async function restoreFromDrive(){
+  if(driveBusy) return;
+  if(!confirm("ドライブにある最新のバックアップで、この端末のデータを置き換えます。よろしいですか?")) return;
+  driveBusy = true;
+  try{
+    renderDriveStatus("ドライブから取得中…");
+    const latest = await driveCall({ action:"getLatest" });
+    const parsed = JSON.parse(latest.data);
+    if(!parsed || !Array.isArray(parsed.customers)) throw new Error("バックアップの形式が違います");
+    const list = await driveCall({ action:"listPhotos" });
+    const wanted = new Set();
+    parsed.customers.forEach(c=>(c.visits||[]).forEach(v=>{ if(v.hasPhoto) wanted.add("visit_" + v.id); }));
+    const keys = list.keys.filter(k=>wanted.has(k));
+    const uploaded = {};
+    let n = 0;
+    for(const key of keys){
+      const r = await driveCall({ action:"getPhoto", key });
+      await savePhoto(key, r.dataUrl);
+      uploaded[key] = hashStr(r.dataUrl);
+      n++;
+      renderDriveStatus(`復元中… 写真 ${n}/${keys.length}`);
+    }
+    parsed.customers.forEach(migrateCustomer);
+    state = parsed;
+    selectedCustomerId = null;
+    saveState();
+    localStorage.setItem(DRIVE_UPLOADED_KEY, JSON.stringify(uploaded));
+    setTab("list");
+    renderDriveStatus();
+    showToast("ドライブから復元しました");
+  }catch(err){
+    console.error(err);
+    renderDriveStatus("復元に失敗しました。");
+    alert("復元に失敗しました。\n" + err.message);
+  }finally{
+    driveBusy = false;
+  }
+}
+
 /* ---------- イベント設定 ---------- */
 document.getElementById("headerSearchBtn").addEventListener("click", ()=>{
   setTab("list");
@@ -1377,6 +1552,14 @@ document.getElementById("importFileInput").addEventListener("change", (e)=>{
   e.target.value = "";
 });
 document.getElementById("exportBtn").addEventListener("click", exportBackup);
+document.getElementById("driveSetupBtn").addEventListener("click", setupDrive);
+document.getElementById("driveRunBtn").addEventListener("click", ()=>runDriveBackup(false));
+document.getElementById("driveRestoreBtn").addEventListener("click", restoreFromDrive);
+document.getElementById("driveOffBtn").addEventListener("click", ()=>{
+  if(!confirm("自動バックアップを解除します(ドライブ上のバックアップは残ります)。よろしいですか?")) return;
+  localStorage.removeItem(DRIVE_CFG_KEY);
+  renderDriveStatus();
+});
 document.getElementById("importBtn").addEventListener("click", ()=>document.getElementById("importFileInput").click());
 
 document.getElementById("lightboxCloseBtn").addEventListener("click", closeLightbox);
@@ -1401,6 +1584,7 @@ async function init(){
   saveState();
   setTab("list");
   checkBackupReminder();
+  maybeAutoDriveBackup();
   // ブラウザにデータを自動で消されにくくするよう要求(対応環境のみ・失敗しても影響なし)
   try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
 }
