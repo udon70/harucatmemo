@@ -74,6 +74,24 @@
   .icon-btn:hover{background:var(--pink-light);}
   .icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 
+  .backup-reminder{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--pink-light);
+    color:var(--pink-text);
+    padding:10px 14px;
+    font-size:0.8rem;
+  }
+  .backup-reminder span{flex:1;min-width:0;}
+  .backup-reminder .btn.small{flex-shrink:0;}
+  .backup-reminder-close{
+    background:none;border:none;color:var(--pink-text);
+    width:26px;height:26px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .backup-reminder-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+
   .screen{display:none;padding:18px 16px 110px;}
   .screen.active{display:block;}
 
@@ -465,6 +483,14 @@
     </div>
   </header>
 
+  <div id="backupReminder" class="backup-reminder" style="display:none;">
+    <span id="backupReminderText"></span>
+    <button class="btn primary small" id="backupReminderBtn">今すぐバックアップ</button>
+    <button class="backup-reminder-close" id="backupReminderCloseBtn" aria-label="閉じる">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
   <main class="screen" id="screenHome"></main>
   <main class="screen" id="screenList"></main>
   <main class="screen" id="screenRecords"></main>
@@ -731,10 +757,38 @@ function loadState(){
 function saveState(){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if(state.customers.length > 0 && !localStorage.getItem(FIRST_DATA_KEY)){
+      localStorage.setItem(FIRST_DATA_KEY, String(Date.now()));
+    }
   }catch(e){
     showToast("保存に失敗しました");
     console.error(e);
   }
+}
+
+/* ---------- バックアップリマインド ---------- */
+const LAST_BACKUP_KEY = "salon_customer_tool_last_backup_at";
+const FIRST_DATA_KEY = "salon_customer_tool_first_data_at";
+const BACKUP_REMIND_DAYS = 7;
+function checkBackupReminder(){
+  const banner = document.getElementById("backupReminder");
+  if(state.customers.length === 0){ banner.style.display = "none"; return; }
+  const lastBackup = parseInt(localStorage.getItem(LAST_BACKUP_KEY) || "0", 10);
+  const firstData = parseInt(localStorage.getItem(FIRST_DATA_KEY) || "0", 10);
+  const baseline = lastBackup || firstData || Date.now();
+  const daysSince = Math.floor((Date.now() - baseline) / (1000*60*60*24));
+  if(daysSince >= BACKUP_REMIND_DAYS){
+    document.getElementById("backupReminderText").textContent = lastBackup
+      ? `最後のバックアップから${daysSince}日経っています`
+      : `まだバックアップを保存していません(${daysSince}日経過)`;
+    banner.style.display = "flex";
+  }else{
+    banner.style.display = "none";
+  }
+}
+function markBackedUpNow(){
+  localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
+  checkBackupReminder();
 }
 function uid(prefix){
   return prefix + "_" + Date.now().toString(36) + "_" + Math.floor(Math.random()*100000).toString(36);
@@ -1207,20 +1261,38 @@ function resizeImageFile(file, maxSize, quality, callback){
 }
 
 /* ---------- エクスポート/インポート ---------- */
+function downloadBackupFile(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
 async function exportBackup(){
   const photos = await loadAllPhotos();
   const payload = { ...state, photos };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  const now = new Date();
-  const stamp = now.toISOString().slice(0,10);
-  a.href = url;
-  a.download = `顧客管理バックアップ_${stamp}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  const stamp = new Date().toISOString().slice(0,10);
+  const filename = `顧客管理バックアップ_${stamp}.json`;
+  const file = new File([blob], filename, {type:"application/json"});
+
+  // 共有シート(ファイルに保存 / Google ドライブ など)を開く。使えない環境ではダウンロードにする
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file], title:"はるかっとメモ バックアップ"});
+      markBackedUpNow();
+      showToast("バックアップを保存しました");
+      return;
+    }catch(err){
+      if(err && err.name === "AbortError") return; // 共有をキャンセル
+      // それ以外の失敗はダウンロードにフォールバック
+    }
+  }
+  downloadBackupFile(blob, filename);
+  markBackedUpNow();
   showToast("バックアップを保存しました");
 }
 function importBackup(file){
@@ -1237,6 +1309,7 @@ function importBackup(file){
       selectedCustomerId = null;
       saveState();
       Promise.all(Object.keys(photos).map(k=> savePhoto(k, photos[k]))).then(()=>{
+        markBackedUpNow();
         setTab("list");
         showToast("バックアップを読み込みました");
       });
@@ -1259,6 +1332,10 @@ document.getElementById("headerSearchBtn").addEventListener("click", ()=>{
 document.getElementById("headerAddBtn").addEventListener("click", ()=>openCustomerModal(null));
 document.getElementById("headerSettingsBtn").addEventListener("click", openSettingsModal);
 document.getElementById("settingsModalClose").addEventListener("click", closeSettingsModal);
+document.getElementById("backupReminderBtn").addEventListener("click", exportBackup);
+document.getElementById("backupReminderCloseBtn").addEventListener("click", ()=>{
+  document.getElementById("backupReminder").style.display = "none";
+});
 
 document.querySelectorAll(".nav-item").forEach(btn=>{
   btn.addEventListener("click", ()=>setTab(btn.dataset.tab));
@@ -1323,6 +1400,9 @@ async function init(){
   }
   saveState();
   setTab("list");
+  checkBackupReminder();
+  // ブラウザにデータを自動で消されにくくするよう要求(対応環境のみ・失敗しても影響なし)
+  try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
 }
 init();
 </script>
