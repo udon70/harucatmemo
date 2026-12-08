@@ -1350,11 +1350,19 @@ function getDriveCfg(){
   try{ return JSON.parse(localStorage.getItem(DRIVE_CFG_KEY) || "null"); }catch(e){ return null; }
 }
 function parseSetupCode(code){
-  code = (code || "").trim();
-  if(!code.startsWith("HCM1:")) throw new Error("設定コードの形式が違います");
-  let b64 = code.slice(5).replace(/-/g,"+").replace(/_/g,"/");
+  // 全角→半角、見えない文字の除去をしてから、HCM1: 以降の文字を探す
+  // (LINE などからコピーしたとき、コロンが全角になったり前後に文字がついても読めるようにする)
+  const s = (code || "").normalize("NFKC").replace(/[​-‍⁠﻿­]/g, "");
+  const m = s.match(/HCM1:\s*([A-Za-z0-9_\-+\/=]+)/i);
+  if(!m) throw new Error("設定コードの形式が違います。「HCM1:」から始まる文字を、最後まですべてコピーしてください");
+  let b64 = m[1].replace(/-/g,"+").replace(/_/g,"/").replace(/=+$/,"");
   while(b64.length % 4) b64 += "=";
-  const obj = JSON.parse(atob(b64));
+  let obj;
+  try{
+    obj = JSON.parse(atob(b64));
+  }catch(e){
+    throw new Error("設定コードが途中で切れているようです。最後までコピーしてください");
+  }
   if(!obj.u || !obj.t || !/^https:\/\/script\.google\.com\//.test(obj.u)) throw new Error("設定コードの中身が正しくありません");
   return { url: obj.u, token: obj.t };
 }
